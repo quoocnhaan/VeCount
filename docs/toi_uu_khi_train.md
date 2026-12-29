@@ -74,9 +74,10 @@ Kết quả: chỉ sau một epoch, model đã "thấy hết" mọi góc camera;
 ## 3. Đọc các chỉ số đánh giá (`model.val()`)
 
 ```python
+from huggingface_hub import hf_hub_download
 from ultralytics import YOLO
 
-m = YOLO("freeze_10.pt")
+m = YOLO(hf_hub_download("quoocnhaan/VeCount", "best.pt"))
 r = m.val(data="data.yaml", imgsz=960, split="val", plots=True)
 
 print("mAP50:", r.box.map50, "mAP50-95:", r.box.map)

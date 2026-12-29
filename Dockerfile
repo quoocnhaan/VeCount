@@ -9,10 +9,13 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app.py track.py freeze_10.pt ./
+COPY app.py track.py ./
 RUN useradd --create-home app && install -d -o app /app/outputs
 USER app
 
-ENV APP_HOST=0.0.0.0 PYTHONUNBUFFERED=1
+# Download the weights now, so that the container needs no internet when it runs.
+RUN python -c "from track import weights_path; weights_path()"
+
+ENV APP_HOST=0.0.0.0 PYTHONUNBUFFERED=1 HF_HUB_OFFLINE=1
 EXPOSE 7860
 CMD ["python", "app.py"]

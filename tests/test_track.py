@@ -1,4 +1,8 @@
 """Run from the repo root:  .venv\\Scripts\\python -m pytest"""
+import pytest
+from huggingface_hub.errors import LocalEntryNotFoundError
+
+import track
 from track import LineCounter
 
 LINE = (0, 100, 200, 100)  # horizontal, from x=0 to x=200
@@ -64,3 +68,37 @@ def test_crossing_inside_an_ignored_region_is_not_counted():
     walk(counter, [(50, 80), (50, 120)], track_id=1)
     walk(counter, [(150, 80), (150, 120)], track_id=2)
     assert counter.counts() == {("car", "down"): 1}
+
+
+def fake_download(monkeypatch, cached, error=None):
+    """Replace the Hugging Face download; returns the list of calls made to it."""
+    calls = []
+
+    def download(repo, name, **options):
+        calls.append(options)
+        if options.get("local_files_only") and not cached:
+            raise LocalEntryNotFoundError("not in the cache")
+        if error and not options.get("local_files_only"):
+            raise error
+        return f"cache/{repo}/{name}"
+
+    monkeypatch.setattr(track, "hf_hub_download", download)
+    return calls
+
+
+def test_cached_weights_need_no_network(monkeypatch):
+    calls = fake_download(monkeypatch, cached=True)
+    assert track.weights_path() == "cache/quoocnhaan/VeCount/best.pt"
+    assert calls == [{"local_files_only": True}]
+
+
+def test_missing_weights_are_downloaded_without_an_account(monkeypatch):
+    calls = fake_download(monkeypatch, cached=False)
+    assert track.weights_path() == "cache/quoocnhaan/VeCount/best.pt"
+    assert calls[1:] == [{"token": False}]
+
+
+def test_failed_download_gives_a_clear_error(monkeypatch):
+    fake_download(monkeypatch, cached=False, error=OSError("no route"))
+    with pytest.raises(SystemExit, match="Could not download best.pt from https://huggingface.co/quoocnhaan/VeCount"):
+        track.weights_path()

@@ -4,7 +4,7 @@
 .venv\\Scripts\\python evaluate.py dev      score the settings in track.py on dev
 .venv\\Scripts\\python evaluate.py final    the same on the 20 final videos (do not tune on these)
 
-Add a model file to check another one than track.py uses:  evaluate.py dev freeze_10.pt
+Add a model file to check another one than track.py uses:  evaluate.py dev my_model.pt
 """
 import sys
 import xml.etree.ElementTree as ET
@@ -22,7 +22,7 @@ from ultralytics.engine.results import Boxes
 from ultralytics.trackers.utils.matching import linear_assignment
 
 from prepare import box, xmls
-from track import MODEL, MODELS, LineCounter, sequence_frames
+from track import MODEL, MODELS, WEIGHTS_REPO, LineCounter, sequence_frames, weights_path
 
 CLASSES = ("car", "bus", "others")
 WIDTH, HEIGHT = 960, 540
@@ -70,9 +70,11 @@ class SavedDetections:
 
     def __init__(self, seq, model_file):
         # shortcut: goes by file name; if a model file is replaced by a retrained one, delete its folder
-        path = SAVED / Path(model_file).stem / f"{seq}.pt"
+        # The published model gets its own name: older copies may have a "best" folder from another best.pt.
+        folder = WEIGHTS_REPO.replace("/", "_") if model_file == MODEL else Path(model_file).stem
+        path = SAVED / folder / f"{seq}.pt"
         if not path.exists():
-            model = YOLO(BASE / model_file)
+            model = YOLO(weights_path(model_file))
             # 0.1 is the lowest score track_frames ever asks for.
             boxes = [model.predict(f, imgsz=960, conf=0.1, verbose=False)[0].boxes.data.cpu()
                      for f in sequence_frames(seq)]
@@ -155,7 +157,7 @@ def tune(model_file):
 
 if __name__ == "__main__":
     which, model_file = (*sys.argv[1:], MODEL)[:2] if len(sys.argv) in (2, 3) else ("", MODEL)
-    if not (BASE / model_file).is_file():
+    if model_file != MODEL and not (BASE / model_file).is_file():
         raise SystemExit(f"{model_file} is not a file in {BASE}")
     if which == "tune":
         tune(model_file)

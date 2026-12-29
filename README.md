@@ -23,7 +23,7 @@ Video: UA-DETRAC <code>MVI_39401</code>.</sub>
 VeCount counts the vehicles that cross a line you draw on a traffic video. A fine-tuned **YOLO26s** finds every
 car and bus in each frame, **ByteTrack** follows each one across frames, and a line counter counts each track
 once, with its class and direction. It comes as a local web app (Gradio), a command-line tool and a Docker image,
-and it runs fully offline.
+and it runs offline once the model weights have been downloaded.
 
 ## Highlights
 
@@ -32,12 +32,14 @@ and it runs fully offline.
 - **Counts by class and direction:** `car`, `bus`, `others`; `up` / `down` or `left` / `right` of the line.
 - **Draw the line yourself:** two clicks on the first frame, then watch the live view and the count table.
 - **Honest evaluation:** settings were chosen on 20 dev videos; the score is from 20 other videos, scored once.
-- **Private by design:** no telemetry, no downloads at run time (`YOLO_OFFLINE=true`, Gradio analytics off).
+- **Private by design:** videos never leave your PC and telemetry is off (`YOLO_OFFLINE=true`, Gradio analytics
+  off). The only download is the weights, once: at first run, or at build time with Docker. Then they are cached.
 
 ## Results
 
 UA-DETRAC's 40 official test sequences were split into 20 `dev` videos (used to choose the checkpoint and the
-tracker settings) and 20 `final` videos, scored once with `freeze_10.pt`.
+tracker settings) and 20 `final` videos, scored once with the released `best.pt`
+(called `freeze_10.pt` in the result files).
 
 | Class | True | Counted | Error | Sum of \|error\| per video | Counting accuracy |
 |---|---:|---:|---:|---:|---:|
@@ -96,6 +98,19 @@ python -m venv .venv
 .venv/Scripts/python app.py
 ```
 
+## Download the weights
+
+The model (`best.pt`, about 20 MB) is on Hugging Face:
+[quoocnhaan/VeCount](https://huggingface.co/quoocnhaan/VeCount). You do not need to fetch it yourself: `app.py` and
+`track.py` download it at first run and Docker does so at build time. After that it is read from the local cache
+without using the network. To download it ahead of time, or to use it in your own code:
+
+```bash
+hf download quoocnhaan/VeCount best.pt
+```
+
+The weights are for non-commercial use only (see [License](#license)).
+
 ## Usage
 
 ### Web app
@@ -120,7 +135,7 @@ python track.py path/to/video.mp4 --line 0,400,1280,400 --save outputs/count.mp4
 
 ```bash
 pip install pytest
-python -m pytest        # 7 LineCounter tests, no GPU or dataset needed
+python -m pytest        # 10 tests, no GPU, dataset or internet needed
 ```
 
 ## How it works
@@ -131,7 +146,7 @@ video frame ──> YOLO26s detector ──> ByteTrack tracker ──> LineCount
 ```
 
 1. **Detection:** YOLO26s fine-tuned on UA-DETRAC at `imgsz=960`, with the first 10 layers frozen
-   (`freeze_10.pt`). Three classes: `car` (with `van` merged in), `bus`, `others`. Class-agnostic NMS at IoU 0.7
+   (`best.pt`). Three classes: `car` (with `van` merged in), `bus`, `others`. Class-agnostic NMS at IoU 0.7
    removes the odd duplicate or double-classed box.
 2. **Tracking:** Ultralytics `BYTETracker` starts tracks at confidence 0.45, keeps existing tracks down to 0.10,
    holds lost tracks for 60 frames and matches at 0.8.
@@ -157,12 +172,11 @@ into `archive/`, then:
 ```text
 VeCount/
 ├── app.py               Gradio + FastAPI web app
-├── track.py             LineCounter, model settings, command-line runner
-├── freeze_10.pt         fine-tuned YOLO26s weights (~20 MB)
+├── track.py             LineCounter, model settings and download, command-line runner
 ├── prepare.py           UA-DETRAC -> YOLO format
 ├── evaluate.py          line-count benchmarks
 ├── training/            dedup.py, train_colab.py
-├── tests/               LineCounter unit tests
+├── tests/               LineCounter and weights download unit tests
 ├── results/             dev / final tables, model comparison
 ├── assets/              README pictures
 ├── docs/                study notes (Vietnamese): RT-DETR, YOLOv10/YOLO26, UCMCTrack, TrackEval; tuning a detector
@@ -201,5 +215,5 @@ PyTorch, OpenCV, Gradio, FastAPI and FFmpeg.
 
 VeCount is released under the [GNU AGPL-3.0](LICENSE), because it builds on Ultralytics (AGPL-3.0).
 
-The weights in `freeze_10.pt` were trained on UA-DETRAC, which its authors released for academic use under
+The weights in `best.pt` were trained on UA-DETRAC, which its authors released for academic use under
 CC BY-NC-SA 3.0 (non-commercial, attribution, share-alike). Check those terms before any commercial use.
