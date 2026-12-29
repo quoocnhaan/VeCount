@@ -7,6 +7,7 @@ import os
 # Must be set before the imports below: nothing on this PC is reported to anyone.
 os.environ["YOLO_OFFLINE"] = "true"
 os.environ["GRADIO_ANALYTICS_ENABLED"] = "False"
+os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 
 import shutil
 import subprocess
@@ -340,11 +341,11 @@ def build_site(model):
 
 if __name__ == "__main__":
     import uvicorn
-    from track import MODEL
+    from track import weights_path
 
     if not shutil.which("ffmpeg"):
         raise SystemExit("ffmpeg was not found. Install it with: winget install ffmpeg")
-    yolo = YOLO(BASE / MODEL)
+    yolo = YOLO(weights_path())
     yolo.predict(np.zeros((540, 960, 3), np.uint8), imgsz=960, verbose=False)  # slow first call, done now
     print("Open http://127.0.0.1:7860  (Ctrl+C stops the site)", flush=True)
     uvicorn.run(build_site(yolo), host=os.environ.get("APP_HOST", "127.0.0.1"), port=7860, log_level="warning")

@@ -11,16 +11,36 @@ from pathlib import Path
 from app import BASE, draw, h264_writer, track_frames  # first: it also switches off YOLO's reporting
 
 import cv2
+from huggingface_hub import hf_hub_download
+from huggingface_hub.errors import LocalEntryNotFoundError
 from ultralytics import YOLO
 
 IMAGES = BASE / "archive/DETRAC-Images/DETRAC-Images"
 # Chosen on the 20 dev videos with: evaluate.py tune
 MODELS = {
-    "best.pt": {"conf": 0.15, "buffer": 30, "match": 0.8},
-    "freeze_10.pt": {"conf": 0.45, "buffer": 60, "match": 0.8},
+    "best.pt": {"conf": 0.45, "buffer": 60, "match": 0.8},
 }
-MODEL = "freeze_10.pt"  # the one in use everywhere, with its settings
+MODEL = "best.pt"  # the one in use everywhere, with its settings; it comes from WEIGHTS_REPO
+WEIGHTS_REPO = "quoocnhaan/VeCount"  # on Hugging Face
 SETTINGS = MODELS[MODEL]
+
+
+def weights_path(model_file=MODEL):
+    """The path of a model file. MODEL is downloaded once, then always read from the local cache;
+    any other name is a file next to this script."""
+    if model_file != MODEL:
+        return BASE / model_file
+    try:
+        return hf_hub_download(WEIGHTS_REPO, MODEL, local_files_only=True)  # no network
+    except LocalEntryNotFoundError:
+        pass
+    print(f"Downloading {MODEL} from https://huggingface.co/{WEIGHTS_REPO} (about 20 MB, only once)", flush=True)
+    try:
+        return hf_hub_download(WEIGHTS_REPO, MODEL, token=False)  # public: no account needed
+    except Exception as e:
+        raise SystemExit(f"Could not download {MODEL} from https://huggingface.co/{WEIGHTS_REPO}\n"
+                         f"({type(e).__name__}: {e})\n"
+                         "Check the internet connection and try again. It is needed only for this first download.") from e
 
 
 class LineCounter:
@@ -131,7 +151,7 @@ def main():
         if len(line) != 4 or line[:2] == line[2:]:
             parser.error("--line needs two different points: x1,y1,x2,y2")
 
-    model = YOLO(BASE / MODEL)
+    model = YOLO(weights_path())
     counter = writer = None
     start = time.perf_counter()
     for frame, tracks in track_frames(model, frames, **SETTINGS):

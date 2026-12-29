@@ -1,5 +1,9 @@
 # best.pt against freeze_10.pt: freeze_10.pt wins
 
+> **The names have changed since this comparison.** The winner, `freeze_10.pt`, is now published as `best.pt` on
+> [Hugging Face](https://huggingface.co/quoocnhaan/VeCount). The `best.pt` in this report is an older checkpoint that
+> is not published. The notes under "What changed" describe the code as it was then.
+
 On the dev videos freeze_10.pt made 50 counting mistakes (missed plus extra crossings) and best.pt made 58. That is 8 fewer; the rule needed at least 5. The website now uses freeze_10.pt.
 
 Settings picked on dev:

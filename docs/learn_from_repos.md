@@ -450,14 +450,14 @@ Mỗi bước gắn với **1 bài tập nhỏ** làm trực tiếp trên `E:\Pr
 
 ### Bước 1 — TrackEval: Đo `DetA` vs `AssA` trên 20 video `dev` của UA-DETRAC
 - **Đọc trước:** `hota.py`, `clear.py`, `identity.py`.
-- **Bài tập nhỏ:** Viết một script tạm xuất nhãn XML từ `load_truth()` trong [evaluate.py](../evaluate.py#L42) và kết quả `track_frames()` (lọc bỏ vùng `ignored`) của `freeze_10.pt` trên 20 video `dev` ra định dạng MOTChallenge (`frame,id,x,y,w,h,conf,-1,-1,-1`), rồi chạy TrackEval (`HOTA`, `CLEAR`, `Identity`, `--DO_PREPROC False`).
-- **Cách kiểm tra thành công:** Bạn in ra được bảng có đầy đủ `HOTA`, `DetA`, `AssA`, `MOTA`, `IDF1`, `IDSW` cho cả `best.pt` và `freeze_10.pt`, và chỉ ra được rõ ràng xem `freeze_10.pt` thắng chủ yếu nhờ `DetA` (nhận diện tốt hơn) hay `AssA` (giữ ID tốt hơn).
+- **Bài tập nhỏ:** Viết một script tạm xuất nhãn XML từ `load_truth()` trong [evaluate.py](../evaluate.py#L42) và kết quả `track_frames()` (lọc bỏ vùng `ignored`) của `best.pt` (tải từ Hugging Face `quoocnhaan/VeCount`) trên 20 video `dev` ra định dạng MOTChallenge (`frame,id,x,y,w,h,conf,-1,-1,-1`), rồi chạy TrackEval (`HOTA`, `CLEAR`, `Identity`, `--DO_PREPROC False`).
+- **Cách kiểm tra thành công:** Bạn in ra được bảng có đầy đủ `HOTA`, `DetA`, `AssA`, `MOTA`, `IDF1`, `IDSW` cho cả `best.pt` và một checkpoint khác do bạn tự train, và chỉ ra được rõ ràng xem mô hình tốt hơn thắng chủ yếu nhờ `DetA` (nhận diện tốt hơn) hay `AssA` (giữ ID tốt hơn).
 
 ### Bước 2 — YOLOv10 + YOLO26 (`.venv`): Hiểu tận gốc mô hình đang chạy & Export TensorRT
 - **Đọc trước:** `yolov10s.yaml`, `head.py` (`v10Detect`), `loss.py` (`v10DetectLoss`), rồi đối chiếu với `.venv/Lib/site-packages/ultralytics/cfg/models/26/yolo26.yaml` và `loss.py` (`E2ELoss`).
 - **Bài tập nhỏ:**
   1. Thử chạy `evaluate.py dev` khi **bật** và **tắt** dòng `nms(..., MAX_OVERLAP)` ở [app.py#L51](../app.py#L51) để đo chính xác lượng xe đếm thừa (`extra`) đến từ lỗi trùng class/khung của đầu `one2one`.
-  2. Export `freeze_10.pt` sang ONNX hoặc TensorRT FP16 (`imgsz=960`) trên RTX 4060 Ti và đo `ms per frame` bằng [track.py](../track.py#L153) so với bản `.pt`.
+  2. Export `best.pt` sang ONNX hoặc TensorRT FP16 (`imgsz=960`) trên RTX 4060 Ti và đo `ms per frame` bằng [track.py](../track.py#L177) so với bản `.pt`.
 - **Cách kiểm tra thành công:** Bạn có 2 con số thực đo: (a) chênh lệch `missed + extra` khi có/không có lớp NMS chặn ở `0.7`, và (b) tốc độ ms/frame của TensorRT FP16 giảm rõ rệt so với `.pt` trong khi số đếm trên 1 video `dev` giữ gần như y hệt.
 
 ### Bước 3 — RT-DETR: Học bài học fine-tune chống overfit sớm (chuẩn bị cho dữ liệu Việt Nam)
