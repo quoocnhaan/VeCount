@@ -1,0 +1,30 @@
+Model: freeze_10.pt  Settings: {'conf': 0.45, 'buffer': 60, 'match': 0.8}
+video      line         true pred error  matched missed extra
+MVI_39051  y=378          28   28    +0       28      0     0
+MVI_39271  y=270          46   47    +1       46      0     1
+MVI_39361  y=378          46   48    +2       46      0     2
+MVI_39401  y=270         108  109    +1      107      1     2
+MVI_39511  y=324          12   12    +0       12      0     0
+MVI_40711  y=216          46   47    +1       46      0     1
+MVI_40712  y=216          64   64    +0       64      0     0
+MVI_40714  y=216          36   35    -1       33      3     2
+MVI_40761  x=480          64   65    +1       63      1     2
+MVI_40762  x=576          57   55    -2       54      3     1
+MVI_40763  x=480          48   48    +0       48      0     0
+MVI_40792  x=480          18   18    +0       18      0     0
+MVI_40793  x=480          81   79    -2       79      2     0
+MVI_40863  x=672          18   21    +3       18      0     3
+MVI_40864  x=576          56   58    +2       54      2     4
+MVI_40901  x=384          35   36    +1       35      0     1
+MVI_40902  x=480          79   74    -5       74      5     0
+MVI_40903  x=384          66   57    -9       57      9     0
+MVI_40904  x=672          18   20    +2       18      0     2
+MVI_40905  x=384          35   36    +1       35      0     1
+
+class     true  pred  error  sum |error| per video  counting accuracy
+car        863   862     -1                     33              96.2%
+bus         85    86     +1                      5              94.1%
+others      13     9     -4                      6              53.8%
+all        961   957     -4                     34              96.5%
+
+Single crossings: 935 correct (8 of them with the wrong class), 26 missed, 22 extra

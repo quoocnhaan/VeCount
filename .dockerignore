@@ -1,0 +1,6 @@
+# Nothing goes into the image except these files.
+*
+!app.py
+!track.py
+!freeze_10.pt
+!requirements.txt

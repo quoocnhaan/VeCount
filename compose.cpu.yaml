@@ -1,0 +1,5 @@
+# For a PC without an NVIDIA GPU: the model then runs on the CPU (slower).
+#   docker compose -f compose.yaml -f compose.cpu.yaml up --build
+services:
+  web:
+    deploy: !reset null

@@ -1,0 +1,20 @@
+name: vehicle-counter
+services:
+  web:
+    build: .
+    image: vehicle-counter
+    init: true
+    restart: "no"  # never takes the GPU unasked after a reboot
+    ports:
+      - "127.0.0.1:7860:7860"  # this PC only
+    volumes:
+      - ./outputs:/app/outputs
+    environment:
+      TZ: Asia/Ho_Chi_Minh  # result files are named after the local time
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
