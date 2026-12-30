@@ -163,8 +163,14 @@ into `archive/`, then:
 |---|---|---|
 | 1 | `prepare.py` | Converts UA-DETRAC XML and images to YOLO format in `data/` |
 | 2 | `training/dedup.py` | Builds a smaller train set (`data_dedup.zip`): drops near-duplicate frames, caps frames per sequence |
-| 3 | `training/train_colab.py` | Fine-tunes YOLO26s on the deduplicated train set |
+| 3 | `training/train_colab.py` | Fine-tunes YOLO26s on local `data_dedup.zip` (no keys needed; checkpoints go to `outputs/vehicle-counter/`) |
 | 4 | `evaluate.py` | Runs the `tune`, `dev` and `final` line-count benchmarks |
+
+```bash
+python training/train_colab.py
+```
+
+Optional flags: `--data PATH` for another local dataset, `--data-repo` / `--model-repo` (with `HF_TOKEN`) for Hugging Face sync, and `--wandb` (or `WANDB_API_KEY`) for W&B logging.
 
 ## Project structure
 
