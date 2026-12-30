@@ -31,7 +31,6 @@ and it runs offline once the model weights have been downloaded.
 - **Fast:** detection + tracking in about 10.5 ms per frame on a consumer GPU.
 - **Counts by class and direction:** `car`, `bus`, `others`; `up` / `down` or `left` / `right` of the line.
 - **Draw the line yourself:** two clicks on the first frame, then watch the live view and the count table.
-- **Honest evaluation:** settings were chosen on 20 dev videos; the score is from 20 other videos, scored once.
 - **Private by design:** videos never leave your PC and telemetry is off (`YOLO_OFFLINE=true`, Gradio analytics
   off). The only download is the weights, once: at first run, or at build time with Docker. Then they are cached.
 
@@ -164,7 +163,7 @@ into `archive/`, then:
 |---|---|---|
 | 1 | `prepare.py` | Converts UA-DETRAC XML and images to YOLO format in `data/` |
 | 2 | `training/dedup.py` | Builds a smaller train set (`data_dedup.zip`): drops near-duplicate frames, caps frames per sequence |
-| 3 | `training/train_colab.py` | Trains YOLO26s on Colab or Kaggle, logs to W&B, uploads `best.pt` / `last.pt` to Hugging Face every epoch |
+| 3 | `training/train_colab.py` | Fine-tunes YOLO26s on the deduplicated train set |
 | 4 | `evaluate.py` | Runs the `tune`, `dev` and `final` line-count benchmarks |
 
 ## Project structure
